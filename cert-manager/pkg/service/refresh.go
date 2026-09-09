@@ -3,14 +3,15 @@ package service
 import (
 	"context"
 	"errors"
+	"net/http"
+	"strings"
+	"time"
+
 	"github.com/SENERGY-Platform/go-service-base/struct-logger/attributes"
 	models_cert "github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/lib/models/cert"
 	client_cloud "github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/pkg/components/clients/cloud"
 	models_error "github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/pkg/models/error"
 	"github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/pkg/models/slog_attr"
-	"net/http"
-	"strings"
-	"time"
 )
 
 func (s *Service) RefreshNetworkAndCertificate(ctx context.Context, token string) error {
@@ -70,7 +71,7 @@ func (s *Service) refreshNetwork(ctx context.Context, token string) (string, err
 		if err != nil {
 			return "", err
 		}
-		err = s.depAdvClt.PutDepAdvertisement(ctx, s.config.DeploymentID, newDepAdvBase(id))
+		_, err = s.depAdvClt.PutDeploymentAdvertisement(ctx, s.config.DeploymentID, depAdvRef, map[string]string{"id": id})
 		if err != nil {
 			if s.config.DeveloperMode {
 				logger.Error("publishing network advertisement failed", attributes.ErrorKey, err)

@@ -20,6 +20,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
+	"runtime/debug"
+	"strings"
+	"sync"
+	"time"
+
 	"github.com/SENERGY-Platform/go-service-base/struct-logger/attributes"
 	models_cert "github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/lib/models/cert"
 	models_service "github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/lib/models/service"
@@ -27,12 +33,6 @@ import (
 	models_error "github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/pkg/models/error"
 	"github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/pkg/models/slog_attr"
 	models_storage "github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/pkg/models/storage"
-	mm_model "github.com/SENERGY-Platform/mgw-module-manager/lib/model"
-	"net/http"
-	"runtime/debug"
-	"strings"
-	"sync"
-	"time"
 )
 
 const depAdvRef = "network"
@@ -127,7 +127,7 @@ func (s *Service) NewNetwork(ctx context.Context, id, name, token string) error 
 	if err != nil {
 		return err
 	}
-	err = s.depAdvClt.PutDepAdvertisement(ctx, s.config.DeploymentID, newDepAdvBase(id))
+	_, err = s.depAdvClt.PutDeploymentAdvertisement(ctx, s.config.DeploymentID, depAdvRef, map[string]string{"id": id})
 	if err != nil {
 		if s.config.DeveloperMode {
 			logger.Error("publishing network advertisement failed", attributes.ErrorKey, err)
@@ -145,7 +145,7 @@ func (s *Service) RemoveNetwork(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	err = s.depAdvClt.DeleteDepAdvertisement(ctx, s.config.DeploymentID, depAdvRef)
+	err = s.depAdvClt.DeleteDeploymentAdvertisement(ctx, s.config.DeploymentID, depAdvRef)
 	if err != nil {
 		if s.config.DeveloperMode {
 			logger.Error("removing network advertisement failed", attributes.ErrorKey, err)
@@ -163,7 +163,7 @@ func (s *Service) AdvertiseNetwork(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	err = s.depAdvClt.PutDepAdvertisement(ctx, s.config.DeploymentID, newDepAdvBase(data.ID))
+	_, err = s.depAdvClt.PutDeploymentAdvertisement(ctx, s.config.DeploymentID, depAdvRef, map[string]string{"id": data.ID})
 	if err != nil {
 		if s.config.DeveloperMode {
 			logger.Error("publishing network advertisement failed", attributes.ErrorKey, err)
@@ -356,13 +356,4 @@ func (s *Service) renewCertificate(ctx context.Context) error {
 		return err
 	}
 	return nil
-}
-
-func newDepAdvBase(id string) mm_model.DepAdvertisementBase {
-	return mm_model.DepAdvertisementBase{
-		Ref: depAdvRef,
-		Items: map[string]string{
-			"id": id,
-		},
-	}
 }

@@ -18,11 +18,11 @@ package service
 
 import (
 	"context"
+	"time"
+
 	models_cert "github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/lib/models/cert"
 	client_cloud "github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/pkg/components/clients/cloud"
 	models_storage "github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/pkg/models/storage"
-	mm_model "github.com/SENERGY-Platform/mgw-module-manager/lib/model"
-	"time"
 )
 
 type certificateHandler interface {
@@ -48,8 +48,17 @@ type cloudClient interface {
 }
 
 type deploymentAdvertisementsClient interface {
-	PutDepAdvertisement(ctx context.Context, dID string, adv mm_model.DepAdvertisementBase) error
-	DeleteDepAdvertisement(ctx context.Context, dID, ref string) error
+	PutDeploymentAdvertisement(
+		ctx context.Context,
+		deploymentId string,
+		reference string,
+		items map[string]string,
+	) (string, error)
+	DeleteDeploymentAdvertisement(
+		ctx context.Context,
+		deploymentId string,
+		reference string,
+	) error
 }
 
 type subjectProvider func(token string) (string, error)

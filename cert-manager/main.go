@@ -4,6 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
+	"os"
+	"sync"
+	"syscall"
+	"time"
+
 	sb_config_hdl "github.com/SENERGY-Platform/go-service-base/config-hdl"
 	"github.com/SENERGY-Platform/go-service-base/srv-info-hdl"
 	struct_logger "github.com/SENERGY-Platform/go-service-base/struct-logger"
@@ -23,12 +29,7 @@ import (
 	"github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/pkg/config"
 	"github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/pkg/models/slog_attr"
 	"github.com/SENERGY-Platform/mgw-cloud-proxy/cert-manager/pkg/service"
-	dep_adv_client "github.com/SENERGY-Platform/mgw-module-manager/clients/dep-adv-client"
-	"net/http"
-	"os"
-	"sync"
-	"syscall"
-	"time"
+	mm_clients "github.com/SENERGY-Platform/mgw-module-manager/lib/clients"
 )
 
 var version string
@@ -99,7 +100,7 @@ func main() {
 	srv := service.New(
 		certHdl,
 		storageHdl,
-		dep_adv_client.New(helper_http.NewClient(cfg.DepAdv.HttpTimeout), cfg.DepAdv.ModuleManagerBaseUrl),
+		mm_clients.NewClientDeploymentAdvertisements(helper_http.NewClient(cfg.DepAdv.HttpTimeout), cfg.DepAdv.ModuleManagerBaseUrl),
 		client_cloud.New(helper_http.NewClient(cfg.Cloud.HttpTimeout), cfg.Cloud.CertBaseUrl, cfg.Cloud.TokenBaseUrl),
 		helper_jwt.GetSubject,
 		helper_nginx.Reload,
